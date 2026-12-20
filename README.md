@@ -6,6 +6,8 @@ Software engineer (MSc Software Engineering, BTH, 2026) based in Malmö, Sweden.
 
 #### Live projects
 
+[![Live demos](https://github.com/onlyyash/onlyyash/actions/workflows/demos.yml/badge.svg)](https://github.com/onlyyash/onlyyash/actions/workflows/demos.yml) Checked daily. Demos run on free hosting, so the first load can take up to a minute.
+
 | Project | What it is | Stack |
 |---|---|---|
 | [**GDPR Copilot**](https://github.com/onlyyash/gdpr-copilot) · [demo](https://gdpr-copilot.onrender.com) | Agentic RAG over the GDPR: routing, Qdrant vector search, relevance grading, query rewriting, citation checks. 100% correct citations on a 34-question eval at < $0.001 per answer | LangGraph, LangChain, Qdrant, FastAPI, Gemini, Docker |

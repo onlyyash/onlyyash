@@ -1,0 +1,54 @@
+name: Live demos
+
+# Opens every live demo daily. GitHub emails me if one is down.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/demos.yml"]
+
+permissions: {}
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        url:
+          - https://gdpr-copilot.onrender.com/health
+          - https://agentdesk-ajwu.onrender.com/health
+          - https://devaudit0.netlify.app
+    steps:
+      # Free instances sleep, so allow time for a cold start.
+      - run: curl --fail --silent --show-error --location --max-time 120 --retry 3 --retry-delay 10 --retry-all-errors "${{ matrix.url }}"
+
+  streamlit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q playwright==1.49.1 && playwright install --with-deps chromium
+      - name: Open the app, waking it if it is asleep
+        shell: python
+        run: |
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as p:
+              page = p.chromium.launch().new_page()
+              page.goto("https://yash-rag-assistant.streamlit.app", timeout=90_000)
+              wake = page.get_by_role("button", name="get this app back up")
+              for _ in range(60):
+                  if any(f.get_by_text("Personal AI Knowledge Assistant").count() for f in page.frames):
+                      print("App is up")
+                      break
+                  if wake.count():
+                      print("App was asleep, waking it")
+                      wake.first.click()
+                  page.wait_for_timeout(5_000)
+              else:
+                  raise SystemExit("App did not load")
